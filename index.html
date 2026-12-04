@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delta Awards 2026 — Robótica Anáhuac Querétaro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@600;700&family=Montserrat:wght@500;700;800;900&family=Space+Mono:wght@400;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="mode-curtain">
+
+  <!-- Canvas de partículas, chispas, rayos y confeti -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Capa de transiciones cinemáticas (garras, flash, ondas, glitch) -->
+  <div id="transition-overlay" aria-hidden="true">
+    <div class="flash-layer"></div>
+    <div class="shockwave-layer"></div>
+    <svg class="claw-wipe-svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+      <path class="claw-path c1" d="M-120,160 Q450,60 980,210 T1720,40 L1720,120 Q1000,290 420,150 T-120,250 Z" />
+      <path class="claw-path c2" d="M-120,410 Q520,270 1050,430 T1720,280 L1720,375 Q1020,540 480,380 T-120,515 Z" />
+      <path class="claw-path c3" d="M-120,680 Q560,520 1120,690 T1720,540 L1720,635 Q1080,790 500,640 T-120,785 Z" />
+    </svg>
+    <div class="memphis-wipe"></div>
+  </div>
+
+  <!-- Contenedor principal 16:9 responsivo / fullscreen -->
+  <main id="stage" class="stage" aria-live="polite">
+    <!-- Contenido inyectado dinámicamente por app.js -->
+  </main>
+
+  <!-- Barra superior discreta de herramientas (se oculta con tecla H o modo proyector) -->
+  <header id="top-hud" class="hud-top">
+    <div class="hud-brand-pill">
+      <span class="live-dot"></span>
+      <span>DELTA AWARDS 2026</span>
+      <span id="hud-slide-counter" class="counter-pill">INICIO</span>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-auto-mode" class="hud-btn" title="Alternar modo automático para suspenso (A)">
+        <span class="btn-ico">🤖</span>
+        <span class="btn-txt">Auto: <strong id="auto-state-label">OFF</strong></span>
+      </button>
+      <button id="btn-open-photos" class="hud-btn hud-btn-accent" title="Subir o acomodar fotos de integrantes (F)">
+        <span class="btn-ico">📸</span>
+        <span class="btn-txt">Fotos <strong id="photo-count-badge">0/16</strong></span>
+      </button>
+      <button id="btn-open-audio" class="hud-btn" title="Configurar música de suspenso y sonidos (S)">
+        <span class="btn-ico" id="audio-mute-ico">🔊</span>
+        <span class="btn-txt">Audio</span>
+      </button>
+      <button id="btn-open-grid" class="hud-btn" title="Ver todas las diapositivas / Índice (G)">
+        <span class="btn-ico">🗂️</span>
+        <span class="btn-txt">Índice</span>
+      </button>
+      <button id="btn-projector-mode" class="hud-btn" title="Ocultar controles para proyectar limpio (H)">
+        <span class="btn-ico">🎬</span>
+        <span class="btn-txt">Proyector</span>
+      </button>
+      <button id="btn-fullscreen" class="hud-btn" title="Pantalla completa (F11)">
+        <span class="btn-ico">⛶</span>
+      </button>
+      <button id="btn-open-help" class="hud-btn" title="Atajos de teclado (?)">
+        <span class="btn-ico">?</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Barra inferior de control teatral -->
+  <footer id="bottom-hud" class="hud-bottom">
+    <button id="btn-prev" class="nav-btn" title="Anterior (←)">
+      <span>◀</span> Anterior
+    </button>
+
+    <div class="stage-controls-center">
+      <button id="btn-replay-suspense" class="nav-btn nav-btn-ghost hidden" title="Repetir música de suspenso y revelación (R)">
+        ↺ Repetir Suspenso
+      </button>
+      <button id="btn-primary-action" class="nav-btn nav-btn-hero" title="Avanzar / Revelar (Espacio o →)">
+        <span id="primary-action-text">INICIAR CEREMONIA</span> <span>▶</span>
+      </button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="phase-pills" id="phase-pills">
+        <span class="phase-dot" data-phase="1" title="1. Suspenso">1</span>
+        <span class="phase-dot" data-phase="2" title="2. Pista">2</span>
+        <span class="phase-dot" data-phase="3" title="3. Foto">3</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Pill mínimo flotante cuando el HUD está oculto en Modo Proyector -->
+  <button id="hud-restore-pill" class="hud-restore-pill hidden" title="Mostrar controles (H)">
+    ⚙️ Controles (H)
+  </button>
+
+  <!-- MODAL: Gestor de Fotos de los 16 Integrantes -->
+  <div id="photo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="photo-modal-title">📸 Espacios de Fotos — Equipo Delta (16 Integrantes)</h2>
+          <p class="modal-sub">Arrastra una foto sobre cualquier tarjeta o cárgalas todas juntas. Se guardan automáticamente en este navegador.</p>
+        </div>
+        <button class="modal-close" data-close="photo-modal" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="photo-toolbar">
+        <label class="tool-btn tool-btn-primary">
+          📂 Cargar varias fotos a la vez
+          <input type="file" id="batch-photo-input" accept="image/*" multiple hidden>
+        </label>
+        <button id="btn-export-html" class="tool-btn tool-btn-purple" title="Descarga un archivo HTML único con todas las fotos y logos adentro, ideal para USB">
+          📦 Exportar HTML Listo para Proyector
+        </button>
+        <button id="btn-export-json" class="tool-btn">💾 Respaldo JSON</button>
+        <label class="tool-btn">
+          📥 Importar JSON
+          <input type="file" id="import-json-input" accept=".json,application/json" hidden>
+        </label>
+        <button id="btn-clear-photos" class="tool-btn tool-btn-danger">🗑️ Limpiar fotos</button>
+      </div>
+
+      <div id="photo-grid" class="photo-manager-grid">
+        <!-- Generado dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Audio y Música de Suspenso -->
+  <div id="audio-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="audio-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="audio-modal-title">🎧 Audio, Música de Suspenso y Efectos</h2>
+          <p class="modal-sub">Motor de audio cinemático integrado + opción para cargar tus propios MP3 si lo deseas.</p>
+        </div>
+        <button class="modal-close" data-close="audio-modal" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="audio-settings-body">
+        <div class="audio-row">
+          <label for="vol-master"><strong>Volumen Maestro</strong></label>
+          <input id="vol-master" type="range" min="0" max="100" value="85">
+          <span id="vol-master-val">85%</span>
+        </div>
+
+        <div class="audio-toggles">
+          <label class="switch-card">
+            <input type="checkbox" id="chk-music" checked>
+            <span>🎵 Música de Suspenso / Intro</span>
+          </label>
+          <label class="switch-card">
+            <input type="checkbox" id="chk-sfx" checked>
+            <span>⚡ Efectos de Sonido (Garras, Shutter, Fanfarria)</span>
+          </label>
+        </div>
+
+        <div class="audio-test-strip">
+          <span>Probar sonidos en vivo:</span>
+          <button class="mini-btn" id="test-suspense">🕵️ Suspenso</button>
+          <button class="mini-btn" id="test-riser">🥁 Tensión / Redoble</button>
+          <button class="mini-btn" id="test-reveal">🎉 ¡Revelación!</button>
+          <button class="mini-btn" id="test-stop">⏹ Silenciar Loop</button>
+        </div>
+
+        <div class="custom-audio-box">
+          <h3>🎶 Opcional: Usar archivos de audio propios (MP3 / WAV)</h3>
+          <p class="hint">Si dejas esto vacío, suena la música electrónica cinemática integrada.</p>
+          <div class="custom-track-row">
+            <span>Pista de Suspenso:</span>
+            <label class="mini-btn">
+              Elegir MP3
+              <input type="file" id="custom-suspense-file" accept="audio/*" hidden>
+            </label>
+            <span id="custom-suspense-name" class="track-name">Sintetizador Pro (Integrado)</span>
+            <button id="clear-custom-suspense" class="mini-btn hidden">✕</button>
+          </div>
+          <div class="custom-track-row">
+            <span>Sonido de Revelación:</span>
+            <label class="mini-btn">
+              Elegir MP3
+              <input type="file" id="custom-reveal-file" accept="audio/*" hidden>
+            </label>
+            <span id="custom-reveal-name" class="track-name">Fanfarria Delta (Integrada)</span>
+            <button id="clear-custom-reveal" class="mini-btn hidden">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Índice Rápido de Diapositivas -->
+  <div id="grid-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="grid-modal-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="grid-modal-title">🗂️ Índice de la Ceremonia</h2>
+          <p class="modal-sub">Salta directo a cualquier integrante o sección.</p>
+        </div>
+        <button class="modal-close" data-close="grid-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="slide-index-grid" class="slide-index-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Atajos de Teclado -->
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="help-modal-title">⌨️ Controles de la Presentación</h2>
+        <button class="modal-close" data-close="help-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="shortcuts-list">
+        <div><kbd>Espacio</kbd> / <kbd>→</kbd> / <kbd>Enter</kbd><span>Avanzar fase (Suspenso → Pista → ¡Foto! → Siguiente)</span></div>
+        <div><kbd>←</kbd><span>Regresar fase o diapositiva anterior</span></div>
+        <div><kbd>R</kbd><span>Repetir suspenso desde cero para el integrante actual</span></div>
+        <div><kbd>F</kbd><span>Abrir Gestor de Fotos (cargar / ajustar / exportar HTML)</span></div>
+        <div><kbd>A</kbd><span>Activar/desactivar Modo Auto-Suspenso (avanza solo hasta la foto)</span></div>
+        <div><kbd>M</kbd><span>Silenciar / activar audio</span></div>
+        <div><kbd>H</kbd><span>Ocultar barras de control (Modo Proyector Limpio)</span></div>
+        <div><kbd>G</kbd><span>Abrir Índice de integrantes</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts en orden sin type="module" para compatibilidad total incluso en file:// -->
+  <script src="assets/assets-data.js"></script>
+  <script src="fotos/fotos.js"></script>
+  <script src="fotos/fotos-embebidas.js"></script>
+  <script src="data.js"></script>
+  <script src="audio-engine.js"></script>
+  <script src="particles.js"></script>
+  <script src="photo-store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

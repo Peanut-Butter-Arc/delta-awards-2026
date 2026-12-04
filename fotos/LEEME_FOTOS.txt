@@ -1,0 +1,42 @@
+====================================================================
+  CÓMO AGREGAR LAS FOTOS DE CADA INTEGRANTE — DELTA AWARDS 2026
+====================================================================
+
+OPCIÓN 1 (¡LA MÁS FÁCIL! Sin tocar archivos):
+1. Abre "index.html" en Chrome o Edge.
+2. Haz clic en el botón "📸 Fotos (0/16)" arriba a la derecha (o presiona la tecla F).
+3. Arrastra o selecciona la foto de cada integrante (¡incluso puedes arrastrar
+   una foto directo sobre el marco Polaroid de cualquier diapositiva!).
+4. Ajusta el encuadre (zoom / posición vertical) si lo necesitas.
+5. Opcional: Haz clic en "📦 Exportar Presentación con Fotos (.html)" para
+   descargar UN SOLO ARCHIVO con todas las fotos y logos adentro, listo
+   para llevarlo en USB a cualquier computadora o proyector.
+
+OPCIÓN 2 (Carga masiva por carpeta):
+1. Pon las 16 fotos en cualquier carpeta de tu computadora.
+2. Nómbralas por número o nombre (ej: "01_luis.jpg", "02_marco.png", etc.).
+3. En la presentación abre "📸 Fotos" -> "📂 Cargar varias fotos a la vez"
+   y selecciona las 16 fotos: ¡el sistema las empareja automáticamente!
+
+OPCIÓN 3 (Usando esta carpeta fotos/):
+1. Copia las fotos aquí dentro.
+2. Edita "fotos.js" quitando las barras "//" y poniendo el nombre de cada archivo.
+
+Lista oficial de integrantes (16):
+  01 - Luis Emiliano Castro Reza (El MVP de Delta)
+  02 - Marco Antonio Guereca Soto (El espíritu Delta)
+  03 - Aaron Fernandez Lizarraga (El todoterreno - empate)
+  04 - David Chavarría Martínez (El todoterreno - empate)
+  05 - Rodrigo Elah Martínez Juárez (El comediante de Delta)
+  06 - Claudia López Elvira (El más sociable)
+  07 - Aide Ivana Minchaca (El ingeniero del caos)
+  08 - Alysa Vencis Aguilera (El cortocircuito humano)
+  09 - Rodrigo López Rodríguez (El influencer de Delta)
+  10 - Gabriel Gasca Sánchez (El novato destacado)
+  11 - Ana Emilia Rubalcava González (El líder indiscutible)
+  12 - Diego Gael Mata Granados (El tenaz)
+  13 - Liv Nicole Gay de la O (La arquitecta del hype)
+  14 - Karla Yelitza Figueroa García (La astronauta de Delta)
+  15 - Cintia Yvette López Ruiz (El fichaje estrella)
+  16 - Mónica Vanessa Oviedo Olvera (El fichaje estrella)
+====================================================================
